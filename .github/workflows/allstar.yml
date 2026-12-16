@@ -1,0 +1,23 @@
+name: OpenSSF Allstar Batch Scanner
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+jobs:
+  run-allstar:
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions: {}
+    steps:
+      - name: Run OpenSSF Allstar
+        env:
+          APP_ID: ${{ vars.APP_ID }}
+          INSTALLATION_ID: ${{ vars.INSTALLATION_ID }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+        run: |
+          timeout 120 docker run --rm \
+            -e APP_ID="${APP_ID}" \
+            -e PRIVATE_KEY="${PRIVATE_KEY}" \
+            -e KEY_SECRET="direct" \
+            -e INSTALLATION_ID="${INSTALLATION_ID}" \
+            ghcr.io/ossf/allstar:latest || true
